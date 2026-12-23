@@ -56,7 +56,7 @@ For each function call, output the function name and arguments within the follow
         {{- content -}}
     {%- elif content is iterable and content is not mapping -%}
         {%- for item in content -%}
-            {%- if item is mapping and item.type == 'text' -%}
+            {%- if item is mapping and item.type in ['text', 'input_text', 'output_text'] -%}
                 {{- item.text -}}
             {%- elif item is string -%}
                 {{- item -}}
@@ -142,6 +142,8 @@ For each function call, output the function name and arguments within the follow
 {%- set content = visible_text(m.content) %}
 {%- if m.reasoning_content is string %}
     {%- set reasoning_content = m.reasoning_content %}
+{%- elif m.reasoning is string %}
+    {%- set reasoning_content = m.reasoning %}
 {%- elif '</think>' in content %}
     {%- set reasoning_content = content.split('</think>')[0].split('<think>')[-1] %}
     {%- set content = content.split('</think>')[-1] %}
@@ -160,7 +162,7 @@ For each function call, output the function name and arguments within the follow
     {%- set tc = tc.function %}
 {%- endif %}
 {{- '<tool_call>' ~ tc.name -}}
-{% set _args = tc.arguments %}{% for k, v in _args.items() %}<arg_key>{{ k }}</arg_key><arg_value>{{ v | tojson(ensure_ascii=False) if v is not string else v }}</arg_value>{% endfor %}</tool_call>{% endfor %}
+{% set _args = tc.get('arguments') if tc is mapping else (tc.arguments if tc.arguments is defined else none) %}{% if _args is mapping %}{% for k, v in _args.items() %}<arg_key>{{ k }}</arg_key><arg_value>{{ v | tojson(ensure_ascii=False) if v is not string else v }}</arg_value>{% endfor %}{% elif _args is not none and not (_args is string and (_args | trim) in ['', '{}']) %}{% for k, v in _args.items() %}{% endfor %}{% endif %}</tool_call>{% endfor %}
 {% endif %}
 {%- elif m.role == 'tool' -%}
 {%- if loop.first or (messages[loop.index0 - 1].role != "tool") %}
@@ -248,7 +250,7 @@ For each function call, output the function name and arguments within the follow
         {%- endfor -%}
     {%- endif -%}
 {% endif -%}
-{%- elif m.role == 'system' -%}
+{%- elif m.role in ['system', 'developer'] -%}
 <|system|>{{ visible_text(m.content) }}
 {%- endif -%}
 {%- endfor -%}
