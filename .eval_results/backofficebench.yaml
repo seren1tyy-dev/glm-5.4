@@ -1,0 +1,20 @@
+- dataset:
+    id: llamaindex/BackOfficeBench
+    task_id: days_passed
+  value: 0.00
+  date: '2026-12-16'
+  source:
+    url: https://huggingface.co/datasets/llamaindex/BackOfficeBench-results/tree/5a5d726c76c2882a5ad09ccabf3c7f120993f738/sessions/glm-5.4
+    name: BackOfficeBench results
+    user: boyang-runllama
+  notes: "claude-code, z-ai/glm-5.4 (0/71 days)"
+- dataset:
+    id: llamaindex/BackOfficeBench
+    task_id: companies_passed
+  value: 0.00
+  date: '2026-12-16'
+  source:
+    url: https://huggingface.co/datasets/llamaindex/BackOfficeBench-results/tree/5a5d726c76c2882a5ad09ccabf3c7f120993f738/sessions/glm-5.4
+    name: BackOfficeBench results
+    user: boyang-runllama
+  notes: "claude-code, z-ai/glm-5.4 (0/20 companies)"
